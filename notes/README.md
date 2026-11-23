@@ -39,7 +39,9 @@ notes/
 │   └── README.md
 ├── Phase7_Testing/                    (The Testing Pyramid: Unit, Slice, Security, E2E)
 │   └── README.md
-└── Phase8_Documentation/              (OpenAPI 3, Swagger UI, Interactive Docs, CORS)
+├── Phase8_Documentation/              (OpenAPI 3, Swagger UI, Interactive Docs, CORS)
+│   └── README.md
+└── Phase9_Production_Observability/   (Actuator, Health Probes, Logging, MDC, Profiles)
     └── README.md
 ```
 
@@ -88,6 +90,12 @@ notes/
 * **[Phase 8 Master Guide](Phase8_Documentation/README.md)**: Overview of self-updating documentation and Swagger UI.
 * **[01_OpenAPI_and_Swagger_Deep_Dive.md](Phase8_Documentation/01_OpenAPI_and_Swagger_Deep_Dive.md)**: OpenAPI 3 vs Swagger UI, SpringDoc starter, `OpenApiConfig`, JWT Authorize padlock button, `@Tag`, `@Operation`, and `@Schema`.
 * **[02_CORS_and_Frontend_Integration.md](Phase8_Documentation/02_CORS_and_Frontend_Integration.md)**: Why frontends need backend permission, Same-Origin Policy (SOP), Preflight `OPTIONS` requests, and Spring Boot CORS configuration.
+
+### 9. [Phase 9: Production Readiness & Observability](Phase9_Production_Observability/README.md)
+* **[Phase 9 Master Guide](Phase9_Production_Observability/README.md)**: Overview of Actuator, operational telemetry, and zero-downtime controls.
+* **[01_Actuator_and_Health_Probes.md](Phase9_Production_Observability/01_Actuator_and_Health_Probes.md)**: Spring Boot Actuator, Kubernetes Liveness & Readiness probes, custom `HealthIndicator`, Prometheus exposition, and dynamic runtime log-level switching without restarts.
+* **[02_Production_Logging_and_MDC.md](Phase9_Production_Observability/02_Production_Logging_and_MDC.md)**: SLF4J façade vs Logback engine, parameterized logging, Mapped Diagnostic Context (MDC), and distributed request correlation IDs (`X-DevOpsHub-Request-Id`).
+* **[03_Multi_Environment_Profiles.md](Phase9_Production_Observability/03_Multi_Environment_Profiles.md)**: Twelve-Factor App configuration principles, profile hierarchy (`dev` vs `prod`), activation methods, and bean conditioning with `@Profile`.
 
 ---
 

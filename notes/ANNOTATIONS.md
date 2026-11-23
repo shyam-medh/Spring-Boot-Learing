@@ -13,7 +13,9 @@
 * [🚨 5. Error Handling (Customer Service Desk)](#5-error-handling-customer-service-desk)
 * [🔒 6. Spring Security (The Bouncer & Rulebook)](#6-spring-security)
 * [🧪 7. Testing (JUnit 5 & Mockito)](#7-testing-junit-5--mockito)
-* [📋 8. Master Quick Reference Table](#8-master-quick-reference-table)
+* [📑 8. API Documentation (OpenAPI & Swagger)](#8-api-documentation-openapi-and-swagger)
+* [🩺 9. Production Observability & Profiles](#9-production-observability--profiles)
+* [📋 10. Master Quick Reference Table](#10-master-quick-reference-table)
 
 ---
 
@@ -393,8 +395,41 @@ These annotations live in `src/test/java/` to verify your code automatically.
 
 ---
 
-<details id="9-master-quick-reference-table">
-<summary><h3><a id="9-master-quick-reference-table"></a>📋 9. Master Quick Reference Table</h3></summary>
+<details id="9-production-observability--profiles">
+<summary><h3><a id="9-production-observability--profiles"></a>🩺 9. Production Observability & Profiles (Actuator, Probes, Profiles)</h3></summary>
+
+### `@Profile("dev" | "prod" | "test")`
+* **Where:** Above a `@Component`, `@Service`, or `@Configuration` class, or above a `@Bean` method.
+* **What it does:** Instructs Spring to only instantiate this bean when the matching profile is active via `SPRING_PROFILES_ACTIVE`.
+* **Example:**
+  ```java
+  @Component
+  @Profile("prod")
+  public class AwsSesNotificationClient implements NotificationClient { ... }
+  ```
+* **Import:** `import org.springframework.context.annotation.Profile;`
+
+### `@Endpoint(id = "...")`
+* **Where:** Above a custom management telemetry class.
+* **What it does:** Exposes the class as an official Spring Boot Actuator endpoint (e.g. `/actuator/{id}`).
+* **Import:** `import org.springframework.boot.actuate.endpoint.annotation.Endpoint;`
+
+### `@ReadOperation`
+* **Where:** Above a method inside an `@Endpoint` class.
+* **What it does:** Maps the method to HTTP `GET` requests on that Actuator endpoint.
+* **Import:** `import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;`
+
+### `@WriteOperation`
+* **Where:** Above a method inside an `@Endpoint` class.
+* **What it does:** Maps the method to HTTP `POST` requests on that Actuator endpoint (e.g. triggering a state change or cache flush).
+* **Import:** `import org.springframework.boot.actuate.endpoint.annotation.WriteOperation;`
+
+</details>
+
+---
+
+<details id="10-master-quick-reference-table">
+<summary><h3><a id="10-master-quick-reference-table"></a>📋 10. Master Quick Reference Table</h3></summary>
 
 | Goal | Annotation | Layer / File | Primary Purpose |
 |---|---|---|---|
@@ -447,5 +482,9 @@ These annotations live in `src/test/java/` to verify your code automatically.
 | **API Response Code** | `@ApiResponse` / `@ApiResponses` | Controller methods | Document expected HTTP status codes (200, 400, 403) |
 | **DTO Schema Doc** | `@Schema` | DTO classes & fields | Document fields & provide realistic examples in Swagger |
 | **CORS Access** | `@CrossOrigin` | Controllers / methods | Allow browser cross-origin requests from frontend port |
+| **Environment Profile** | `@Profile` | Beans / Config classes | Conditionally load bean only when profile matches (`dev`, `prod`) |
+| **Actuator Endpoint** | `@Endpoint` | Telemetry classes | Expose custom Actuator endpoint under `/actuator/{id}` |
+| **Actuator Read** | `@ReadOperation` | Endpoint methods | Map custom endpoint HTTP GET requests |
+| **Actuator Write** | `@WriteOperation` | Endpoint methods | Map custom endpoint HTTP POST requests |
 
 </details>
