@@ -570,3 +570,69 @@ None of these systems understand each other's native memory. A Swift object in i
 * Strictly adhere to Twelve-Factor App Factor III (Config in Environment).
 * Base properties live in `application.yaml`; environment overrides live in `application-{profile}.yaml`.
 * Activate via standard container environment variable: `SPRING_PROFILES_ACTIVE=prod`.
+
+---
+
+## 18. The Coffee Shop Cashier vs. The Barista Ticket Rail (`@Async` & Thread Pools) ☕
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│  SYNCHRONOUS vs ASYNCHRONOUS REQUEST HANDLING                          │
+│                                                                        │
+│  WITHOUT @Async (Server Freezes Under Load):                           │
+│  [Tomcat Cashier] ──> Takes Order ──> Uses Blender 45s ──> Next user   │
+│  Result: 200 concurrent slow calls freeze all 200 Tomcat HTTP threads! │
+│                                                                        │
+│  WITH @Async (Fast Cashier + Background Kitchen Baristas):             │
+│  [Tomcat Cashier] ──> DB Write (15ms) ──> Pin Ticket to Rail (Queue)   │
+│         └──> Immediately returns 202 Accepted to user!                 │
+│                                                                        │
+│  [Queue (25 slots)] ──► [ThreadPoolTaskExecutor (3 Core .. 10 Max)]    │
+│                             └──> Runs slow I/O / Emails / Audits       │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+### 🔬 Under The Hood (What Spring Boot Does in Memory):
+1. **Queue-First Scaling Order:**  
+   Java's `ThreadPoolTaskExecutor` fills threads in this exact order:
+   `Core Threads (3)` → `Waiting Queue (25)` → `Extra Threads up to Max (10)` → `TaskRejectedException`.
+2. **Dynamic Proxy Interception (The Self-Invocation Trap):**  
+   Spring wraps any class containing `@Async` in a proxy wrapper. Calling `otherBean.asyncMethod()` passes through the proxy and runs on `DevOpsHub-Async-*`. Calling `this.asyncMethod()` inside the *same* class bypasses the proxy and silently runs **synchronously** on the Tomcat thread!
+3. **`ThreadLocal` Isolation (Lost MDC):**  
+   Async worker threads do not automatically inherit the HTTP thread's `MDC` or `SecurityContext`. A `TaskDecorator` must copy the parent thread's MDC context map before handoff and clear it in `finally`.
+
+### ⚡ 30-Second Revision Takeaway:
+* Never leave `@EnableAsync` without a custom `ThreadPoolTaskExecutor` bean (or Spring spawns unbounded threads).
+* Use `void` for fire-and-forget work (+ `AsyncUncaughtExceptionHandler`) and `CompletableFuture<T>` for parallel fan-out + join.
+* Always place `@Async` methods in a separate `@Service` bean to prevent proxy bypass.
+
+---
+
+## 19. The **C → S → C** Async Implementation Checklist (What Files Go Where) 📋
+
+Whenever you implement `@Async` in any Spring Boot project from scratch, think of the **3 folders in exact order**: **`config/` → `service/` → `controller/`**.
+
+```text
+1. config/     (AsyncConfig.java)                --> Turn ON @EnableAsync + Size the Kitchen Pool
+2. service/    (ProjectProvisioningService.java) --> Put @Async methods in a SEPARATE @Service bean
+3. controller/ (ProjectController.java)          --> Inject & trigger (return 202 Accepted or join Future)
+```
+
+### 🔍 Separating "Must-Have Core" from "Production Extras":
+Don't try to memorize 170 lines—**core Async is only ~20 lines**:
+
+| Layer / File | What Goes In It | Core vs. Optional? | Why It Exists |
+|---|---|---|---|
+| **`config/`** `AsyncConfig` | `@EnableAsync` + `ThreadPoolTaskExecutor` (`core`, `queue`, `max`, `prefix`) | **Must-Have Core** | Turns on async proxies & caps worker threads so traffic spikes don't OOM the JVM. |
+| **`config/`** `AsyncConfig` | `setWaitForTasksToCompleteOnShutdown(true)` | Production Add-on | Graceful K8s/Docker shutdown so active background work finishes before JVM exits. |
+| **`config/`** `AsyncConfig` | `AsyncUncaughtExceptionHandler` | Production Add-on | Logs exceptions from `void` `@Async` methods (since `@RestControllerAdvice` won't catch them). |
+| **`config/`** `AsyncConfig` | `mdcPreservingDecorator()` (`TaskDecorator`) | Production Add-on | Copies MDC `requestId` across thread boundaries so background logs keep trace IDs. |
+| **`service/`** `XxxProvisioningService` | Separate `@Service` + `@Async("taskExecutor")` + `void` or `CompletableFuture<T>` | **Must-Have Core** | Keeps `@Async` in its own bean (avoids `this.` Self-Invocation Trap). |
+| **`service/`** `XxxProvisioningService` | `@Value("${...simulated-delay-ms}")` + `simulateExternalIo()` | **Demo Only!** | Replace `Thread.sleep` with your real slow client (`restClient`, `sesClient`, AI API) in real apps. |
+| **`controller/`** `ProjectController` | Inject service + return `202 Accepted` or `CompletableFuture.allOf(...).join()` | **Must-Have Core** | Offloads slow jobs off Tomcat HTTP threads and optionally merges parallel results. |
+
+### ⚡ The 4-Question Recall Hook:
+1. *"Did I turn Async on & bound the pool?"* → `@EnableAsync` + `ThreadPoolTaskExecutor` in `config/`
+2. *"Am I calling `this.method()` in the same class?"* → If yes, move `@Async` into a separate `service/` bean!
+3. *"Does the user wait for an answer?"* → No = `void` (return `202`); Yes/Parallel = `CompletableFuture<T>`
+4. *"Do background logs need the request's `requestId`?"* → Add `TaskDecorator` copying MDC.

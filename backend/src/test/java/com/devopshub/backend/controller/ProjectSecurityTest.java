@@ -11,13 +11,17 @@ import com.devopshub.backend.config.SecurityConfig;
 import com.devopshub.backend.security.JwtAuthenticationFilter;
 import com.devopshub.backend.security.JwtUtil;
 import com.devopshub.backend.service.CustomUserDetailsService;
+import com.devopshub.backend.service.ProjectProvisioningService;
 import com.devopshub.backend.service.ProjectService;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.http.MediaType;
 
 /**
  * Phase 7.3: Spring Security Integration Testing
@@ -35,6 +39,9 @@ class ProjectSecurityTest {
 
     @MockitoBean
     private ProjectService projectService; // Fake Chef
+
+    @MockitoBean
+    private ProjectProvisioningService provisioningService; // Fake Async Barista
 
     // Dummy dependencies for JwtAuthenticationFilter
     @MockitoBean
@@ -68,5 +75,30 @@ class ProjectSecurityTest {
                         .with(user("admin").roles("ADMIN"))
                         .with(csrf()))
                 .andExpect(status().isOk());
+    }
+
+    // TEST 4: Regular USER blocked from POST /api/projects/async-provision -> 403 Forbidden
+    @Test
+    void shouldRejectRegularUser_WhenTriggeringAsyncProvision() throws Exception {
+        mockMvc.perform(post("/api/projects/async-provision")
+                        .with(user("shyam").roles("USER"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Demo\",\"status\":\"ACTIVE\"}"))
+                .andExpect(status().isForbidden());
+    }
+
+    // TEST 5: ADMIN allowed on POST /api/projects/async-provision -> 202 Accepted
+    @Test
+    void shouldAllowAdmin_WhenTriggeringAsyncProvision() throws Exception {
+        doNothing().when(projectService).addProject(any());
+        doNothing().when(provisioningService).provisionProjectResourcesAsync("Demo");
+
+        mockMvc.perform(post("/api/projects/async-provision")
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Demo\",\"status\":\"ACTIVE\"}"))
+                .andExpect(status().isAccepted());
     }
 }

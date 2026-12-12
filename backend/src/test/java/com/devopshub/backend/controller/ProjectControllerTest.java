@@ -1,6 +1,7 @@
 package com.devopshub.backend.controller;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,12 +16,14 @@ import com.devopshub.backend.exception.ResourceNotFoundException;
 import com.devopshub.backend.security.JwtAuthenticationFilter;
 import com.devopshub.backend.security.JwtUtil;
 import com.devopshub.backend.service.CustomUserDetailsService;
+import com.devopshub.backend.service.ProjectProvisioningService;
 import com.devopshub.backend.service.ProjectService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -40,6 +43,9 @@ class ProjectControllerTest {
 
     @MockitoBean
     private ProjectService projectService; // Stunt Double Chef
+
+    @MockitoBean
+    private ProjectProvisioningService provisioningService; // Stunt Double Background Barista
 
     // Satisfy SecurityConfig constructor/filter dependencies in the test context
     @MockitoBean
@@ -132,5 +138,41 @@ class ProjectControllerTest {
         mockMvc.perform(delete("/api/projects/5"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Project deleted successfully"));
+    }
+
+    // TEST 7: POST /api/projects/async-provision -> 202 Accepted
+    @Test
+    void shouldReturn202Accepted_WhenAsyncProvisioningTriggered() throws Exception {
+        // GIVEN: Valid DTO payload
+        ProjectDTO dto = new ProjectDTO(null, "Payment Gateway", "ACTIVE");
+        doNothing().when(projectService).addProject(any(ProjectDTO.class));
+        doNothing().when(provisioningService).provisionProjectResourcesAsync("Payment Gateway");
+
+        // WHEN & THEN: Expect immediate 202 Accepted response
+        mockMvc.perform(post("/api/projects/async-provision")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.status").value("ACCEPTED"))
+                .andExpect(jsonPath("$.project").value("Payment Gateway"));
+
+        verify(provisioningService).provisionProjectResourcesAsync("Payment Gateway");
+    }
+
+    // TEST 8: GET /api/projects/{name}/compliance-audit -> Merges parallel CompletableFutures
+    @Test
+    void shouldReturnParallelComplianceReport_WhenAuditRequested() throws Exception {
+        // GIVEN: Two async tasks returning CompletableFutures
+        when(provisioningService.runGitPolicyCheckAsync("devopshub"))
+                .thenReturn(CompletableFuture.completedFuture("Git Branch Protection [PASSED]"));
+        when(provisioningService.runVulnerabilityScanAsync("devopshub"))
+                .thenReturn(CompletableFuture.completedFuture("Container CVE Scan [0 Critical]"));
+
+        // WHEN & THEN: Expect merged 200 OK report
+        mockMvc.perform(get("/api/projects/devopshub/compliance-audit"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.project").value("devopshub"))
+                .andExpect(jsonPath("$.gitPolicyCheck").value("Git Branch Protection [PASSED]"))
+                .andExpect(jsonPath("$.vulnerabilityScan").value("Container CVE Scan [0 Critical]"));
     }
 }

@@ -15,7 +15,8 @@
 * [🧪 7. Testing (JUnit 5 & Mockito)](#7-testing-junit-5--mockito)
 * [📑 8. API Documentation (OpenAPI & Swagger)](#8-api-documentation-openapi-and-swagger)
 * [🩺 9. Production Observability & Profiles](#9-production-observability--profiles)
-* [📋 10. Master Quick Reference Table](#10-master-quick-reference-table)
+* [⚡ 10. Advanced Spring Boot (`@Async` & Thread Pools)](#10-advanced-spring-boot-async--thread-pools)
+* [📋 11. Master Quick Reference Table](#11-master-quick-reference-table)
 
 ---
 
@@ -428,8 +429,32 @@ These annotations live in `src/test/java/` to verify your code automatically.
 
 ---
 
-<details id="10-master-quick-reference-table">
-<summary><h3><a id="10-master-quick-reference-table"></a>📋 10. Master Quick Reference Table</h3></summary>
+<details id="10-advanced-spring-boot-async--thread-pools">
+<summary><h3><a id="10-advanced-spring-boot-async--thread-pools"></a>⚡ 10. Advanced Spring Boot (`@Async` & Thread Pools)</h3></summary>
+
+### `@EnableAsync`
+* **Where:** Above an `@Configuration` class (`AsyncConfig`) or the main `@SpringBootApplication` class.
+* **What it does:** Turns on Spring's background task execution engine so proxies intercept `@Async` calls. Always pair with a custom `ThreadPoolTaskExecutor` bean (never leave the unbounded default!).
+* **Import:** `import org.springframework.scheduling.annotation.EnableAsync;`
+
+### `@Async("taskExecutor")`
+* **Where:** Above a `public` method inside a separate `@Service` or `@Component` bean (never called via `this.method()` in the same class).
+* **What it does:** Submits method execution onto the named background thread pool instead of blocking the Tomcat HTTP request thread. Can return `void` (fire-and-forget) or `CompletableFuture<T>` (parallel fan-out).
+* **Example:**
+  ```java
+  @Async("taskExecutor")
+  public CompletableFuture<String> runComplianceAuditAsync(String projectName) {
+      return CompletableFuture.completedFuture("Audit passed on " + Thread.currentThread().getName());
+  }
+  ```
+* **Import:** `import org.springframework.scheduling.annotation.Async;`
+
+</details>
+
+---
+
+<details id="11-master-quick-reference-table">
+<summary><h3><a id="11-master-quick-reference-table"></a>📋 11. Master Quick Reference Table</h3></summary>
 
 | Goal | Annotation | Layer / File | Primary Purpose |
 |---|---|---|---|
@@ -486,5 +511,7 @@ These annotations live in `src/test/java/` to verify your code automatically.
 | **Actuator Endpoint** | `@Endpoint` | Telemetry classes | Expose custom Actuator endpoint under `/actuator/{id}` |
 | **Actuator Read** | `@ReadOperation` | Endpoint methods | Map custom endpoint HTTP GET requests |
 | **Actuator Write** | `@WriteOperation` | Endpoint methods | Map custom endpoint HTTP POST requests |
+| **Enable Async** | `@EnableAsync` | `AsyncConfig` | Turn on `@Async` proxy interception and background pools |
+| **Background Method** | `@Async` | External `@Service` methods | Execute method off HTTP thread on `ThreadPoolTaskExecutor` |
 
 </details>
