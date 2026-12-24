@@ -1,4 +1,4 @@
-# DevOpsHub: Master Error & Troubleshooting Catalog 🛠️
+# Spring Boot Errors & Fixes 🛠️
 
 This directory serves as the **repository of record** for all real-world errors, exceptions, and pitfalls encountered and solved throughout our Spring Boot journey.
 

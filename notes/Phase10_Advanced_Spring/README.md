@@ -12,7 +12,7 @@ Welcome to **Phase 10: Advanced Spring Boot Capabilities**! Basic REST APIs exec
 | Document | Status | Key Concepts |
 |---|---|---|
 | **[01_Async_Execution.md](01_Async_Execution.md)** | ✅ Completed | Blocking Tomcat threads vs `@Async`, `ThreadPoolTaskExecutor` scaling order (`core -> queue -> max`), `void` vs `CompletableFuture<T>`, parallel fan-out, Self-Invocation proxy trap, `AsyncUncaughtExceptionHandler`, and `TaskDecorator` for MDC preservation. |
-| **02_Scheduled_Tasks.md** | ⏳ Next | `@EnableScheduling`, `@Scheduled`, `fixedRate` vs `fixedDelay`, cron expressions, and thread pool configuration. |
+| **[02_Scheduled_Tasks.md](02_Scheduled_Tasks.md)** | 📖 Lesson written — exercise pending | `@EnableScheduling`, `@Scheduled`, `fixedRate` vs `fixedDelay`, cron expressions, and thread pool configuration. |
 | **03_Redis_Caching.md** | ⏳ Planned | Cache-Aside pattern, `@EnableCaching`, `@Cacheable`, `@CachePut`, `@CacheEvict`, TTLs, and stampede prevention. |
 
 ---

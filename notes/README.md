@@ -1,6 +1,6 @@
-# DevOpsHub: Master Knowledge Base & Learning Notes 📖
+# Spring Boot Learning Notes 📖
 
-Welcome to the **DevOpsHub Learning Knowledge Base**! This folder is the centralized reference library for every concept, architectural pattern, mental model, annotation, and bug fix learned while building our production-ready Spring Boot platform.
+This folder is my reference library for every concept, architectural pattern, mental model, annotation and bug fix from learning Spring Boot.
 
 ---
 
@@ -43,7 +43,9 @@ notes/
 │   └── README.md
 ├── Phase9_Production_Observability/   (Actuator, Health Probes, Logging, MDC, Profiles)
 │   └── README.md
-└── Phase10_Advanced_Spring/           (Asynchronous Execution @Async, Scheduling, Redis Caching)
+├── Phase10_Advanced_Spring/           (Asynchronous Execution @Async, Scheduling, Redis Caching)
+│   └── README.md
+└── Phase11_JPA_Deep_Dive/             (Relationships, Fetching, Transactions, Locking)
     └── README.md
 ```
 
@@ -96,12 +98,19 @@ notes/
 ### 9. [Phase 9: Production Readiness & Observability](Phase9_Production_Observability/README.md)
 * **[Phase 9 Master Guide](Phase9_Production_Observability/README.md)**: Overview of Actuator, operational telemetry, and zero-downtime controls.
 * **[01_Actuator_and_Health_Probes.md](Phase9_Production_Observability/01_Actuator_and_Health_Probes.md)**: Spring Boot Actuator, Kubernetes Liveness & Readiness probes, custom `HealthIndicator`, Prometheus exposition, and dynamic runtime log-level switching without restarts.
-* **[02_Production_Logging_and_MDC.md](Phase9_Production_Observability/02_Production_Logging_and_MDC.md)**: SLF4J façade vs Logback engine, parameterized logging, Mapped Diagnostic Context (MDC), and distributed request correlation IDs (`X-DevOpsHub-Request-Id`).
+* **[02_Production_Logging_and_MDC.md](Phase9_Production_Observability/02_Production_Logging_and_MDC.md)**: SLF4J façade vs Logback engine, parameterized logging, Mapped Diagnostic Context (MDC), and distributed request correlation IDs.
 * **[03_Multi_Environment_Profiles.md](Phase9_Production_Observability/03_Multi_Environment_Profiles.md)**: Twelve-Factor App configuration principles, profile hierarchy (`dev` vs `prod`), activation methods, and bean conditioning with `@Profile`.
 
 ### 10. [Phase 10: Advanced Spring Boot Capabilities](Phase10_Advanced_Spring/README.md) *(In Progress)*
 * **[Phase 10 Master Guide](Phase10_Advanced_Spring/README.md)**: Overview of asynchronous execution, scheduled tasks, and distributed Redis caching.
 * **[01_Async_Execution.md](Phase10_Advanced_Spring/01_Async_Execution.md)**: Blocking Tomcat threads vs `@Async`, `ThreadPoolTaskExecutor` scaling (`core -> queue -> max`), `CompletableFuture<T>`, self-invocation trap, `AsyncUncaughtExceptionHandler`, and `TaskDecorator` for MDC propagation.
+* **[02_Scheduled_Tasks.md](Phase10_Advanced_Spring/02_Scheduled_Tasks.md)**: Running work on a timer with `@Scheduled`.
+
+### 11. [Phase 11: JPA Deep Dive](Phase11_JPA_Deep_Dive/README.md) *(In Progress)*
+* **[01_Relationships.md](Phase11_JPA_Deep_Dive/01_Relationships.md)**: Mapping relationships between entities.
+
+### What comes next
+* **[SPRING_BOOT_ROADMAP.md](SPRING_BOOT_ROADMAP.md)**: The remaining topics to learn.
 
 ---
 
