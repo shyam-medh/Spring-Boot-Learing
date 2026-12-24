@@ -14,7 +14,6 @@ The goal is to independently design, develop, debug, test, secure, document, con
 
 ## 📑 Core Documentation Links
 
-* 📐 **[DEVOPSHUB_SPECIFICATION.md](DEVOPSHUB_SPECIFICATION.md)** — **Master Engineering Specification & Domain Architecture**. Details the full 5-entity ER diagram (`users`, `projects`, `environments`, `deployments`, `teams`), business rules, and future stages.
 * 📖 **[PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)** — Project technical state, testing registry, dependency log, and troubleshooting history.
 * 🗺️ **[roadmap.md](roadmap.md)** — 15-phase curriculum and milestone tracker.
 * 📚 **[notes/README.md](notes/README.md)** — Centralized knowledge base index with deep-dives for every completed phase.
@@ -78,8 +77,6 @@ DevOpsHub features interactive API documentation with integrated JWT authenticat
 | **Projects** | `DELETE` | `/api/projects/{id}` | `ADMIN` | Delete a project by ID |
 | **Docs** | `GET` | `/swagger-ui/index.html` | Public | Interactive Swagger UI dashboard |
 | **Docs** | `GET` | `/v3/api-docs` | Public | Raw OpenAPI 3 JSON schema |
-
-*(For the complete future REST matrix including Environments, Deployments, and Teams, refer to [DEVOPSHUB_SPECIFICATION.md](DEVOPSHUB_SPECIFICATION.md).)*
 
 ---
 
@@ -187,10 +184,8 @@ spring boot/
 │   ├── Phase7_Testing/                        # JUnit 5, Mockito, MockMvc, @SpringBootTest
 │   └── Phase8_Documentation/                  # OpenAPI 3, Swagger UI, CORS Architecture
 │
-├── DEVOPSHUB_SPECIFICATION.md                 # Immutable Domain Architecture & Ground Truth Contract
 ├── PROJECT_CONTEXT.md                         # Project Context, Test Registry, Decisions
 ├── roadmap.md                                 # Full 15-Phase Roadmap
-├── PAUSED.md                                  # Session State Checkpoint (paused sessions only)
 └── README.md                                  # Repository Entry Point (This File)
 ```
 

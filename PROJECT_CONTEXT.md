@@ -147,10 +147,6 @@ backend/src/
 
 ## 7. The Next Chapter: DevOpsHub Core Domain Development Blueprint
 
-> [!IMPORTANT]
-> **The Immutable Source of Truth:**  
-> The master entity relationships, table schemas, REST API matrix, and business constraints are formalized in **[DEVOPSHUB_SPECIFICATION.md](DEVOPSHUB_SPECIFICATION.md)**.
-
 We are moving away from toy stubs into building the real developer platform across 4 systematic stages using the **7-Step Enterprise Lifecycle**:
 
 ```text
